@@ -5,8 +5,9 @@
 //
 // or put the two values in .env.local first. Run it on your own computer:
 // it opens a Google consent page and listens on 127.0.0.1 for the answer.
-// Both scopes are read-only, so Daybook can never change your calendar
-// or send, move or delete mail.
+// Calendar and mail are read-only scopes, so Daybook can never change an
+// event or send, move or delete mail. Tasks is read and write: that is what
+// lets a task ticked in Daybook be ticked in Google.
 
 import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
@@ -16,6 +17,7 @@ import {spawn} from 'node:child_process';
 const SCOPES = [
   'https://www.googleapis.com/auth/calendar.readonly',
   'https://www.googleapis.com/auth/gmail.readonly',
+  'https://www.googleapis.com/auth/tasks',
 ];
 
 /** Minimal KEY=value reader, so the script needs no dependency. */

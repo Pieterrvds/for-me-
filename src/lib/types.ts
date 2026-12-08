@@ -57,6 +57,8 @@ export interface AgendaEvent {
   isAllDay: boolean;
   location?: string;
   url?: string;
+  /** Name of the Google calendar the event sits in, when known. */
+  calendar?: string;
 }
 
 export interface MailMessage {
@@ -154,4 +156,156 @@ export interface Extras {
   earnings: EarningsDate[];
   /** True when the development fixture stands in for the live APIs. */
   isFixture: boolean;
+}
+
+export type Sport =
+  | 'strength'
+  | 'gymnastics'
+  | 'swimming'
+  | 'climbing'
+  | 'crossfit'
+  | 'running'
+  | 'cycling'
+  | 'racket'
+  | 'team'
+  | 'mobility'
+  | 'other';
+
+/** A calendar event recognised as training. */
+export interface TrainingSession {
+  id: string;
+  title: string;
+  sport: Sport;
+  start: string;
+  end: string;
+  minutes: number;
+  location?: string;
+}
+
+export interface Profile {
+  sex: 'male' | 'female';
+  birthYear: number;
+  heightCm: number;
+  weightKg: number;
+  goal: 'lose' | 'maintain' | 'gain';
+  /** How much you move at work and at home, sport not counted. */
+  dayJob: 'seated' | 'mixed' | 'active';
+}
+
+/** What a day asks for, in kilocalories and grams. */
+export interface DayTargets {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  /** Resting need plus daily life, before sport and before the goal. */
+  baseKcal: number;
+  /** Estimated energy spent in that day's sessions. */
+  trainingKcal: number;
+}
+
+export interface Meal {
+  id: string;
+  /** ISO datetime the meal was eaten or logged. */
+  at: string;
+  name: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  source: 'photo' | 'manual';
+  /** What the estimate was unsure about, for photo entries. */
+  note?: string;
+}
+
+/** A meal as estimated from a photo, before the user confirms it. */
+export interface MealEstimate {
+  isFood: boolean;
+  name: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  confidence: 'low' | 'medium' | 'high';
+  note: string;
+  items: {name: string; grams: number; kcal: number}[];
+}
+
+export type HealthState =
+  /** Profile and meals can be read and saved. */
+  | 'ready'
+  /** Production without APP_PASSWORD: nothing personal is served. */
+  | 'locked'
+  /** No place to keep data is configured. */
+  | 'nostore';
+
+export interface HealthData {
+  state: HealthState;
+  profile: Profile | null;
+  /** Meals per Brussels day key, for the days asked for. */
+  meals: Record<string, Meal[]>;
+}
+
+export interface TaskList {
+  id: string;
+  title: string;
+}
+
+export interface TaskItem {
+  id: string;
+  listId: string;
+  title: string;
+  notes?: string;
+  /** YYYY-MM-DD. Google Tasks keeps a date for a task, never a time. */
+  due?: string;
+  isDone: boolean;
+  completedAt?: string;
+  updatedAt: string;
+}
+
+export type TasksState =
+  /** Read from and written to Google Tasks. */
+  | 'google'
+  /** Kept in Daybook's own store, until Google Tasks is connected. */
+  | 'local'
+  | 'locked'
+  | 'nostore'
+  | 'error';
+
+export interface TasksData {
+  state: TasksState;
+  lists: TaskList[];
+  tasks: TaskItem[];
+  /** Why Google is connected and still not the place tasks live. */
+  notice?: 'scope' | 'disabled';
+  detail?: string;
+}
+
+/** Which kinds of message Daybook may push to your devices. */
+export interface NotifyPrefs {
+  agenda: boolean;
+  tasks: boolean;
+  training: boolean;
+  meals: boolean;
+  news: boolean;
+  markets: boolean;
+}
+
+/** One device that asked for notifications, as the browser describes it. */
+export interface PushDevice {
+  endpoint: string;
+  keys: {p256dh: string; auth: string};
+  /** "iPhone, Safari": enough to tell two devices apart in Settings. */
+  label: string;
+  addedAt: string;
+}
+
+export interface PushMessage {
+  /** Stable per occasion; a message with an id already sent is skipped. */
+  id: string;
+  kind: keyof NotifyPrefs | 'test';
+  title: string;
+  body: string;
+  /** Page to open when the notification is tapped. */
+  url: string;
 }

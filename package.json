@@ -8,9 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "google:auth": "node scripts/google-auth.mjs"
+    "google:auth": "node scripts/google-auth.mjs",
+    "push:keys": "node scripts/push-keys.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@astryxdesign/core": "^0.7.20",
     "@astryxdesign/theme-neutral": "^0.7.20",
     "@heroicons/react": "^2.2.0",
@@ -21,13 +23,16 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "recharts": "^3.11.3",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astryxdesign/cli": "^0.7.20",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "typescript": "^5"

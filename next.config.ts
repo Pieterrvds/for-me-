@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   // in src/lib. Cache Components would add nothing here, so it stays off.
   poweredByHeader: false,
   devIndicators: false,
+  experimental: {
+    // Meal photos are shrunk in the browser first; this leaves headroom.
+    serverActions: {bodySizeLimit: '6mb'},
+  },
 };
 
 export default nextConfig;

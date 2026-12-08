@@ -1,34 +1,9 @@
 'use client';
 
-import {Heading} from '@astryxdesign/core/Heading';
-import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {Text} from '@astryxdesign/core/Text';
+import {HStack} from '@astryxdesign/core/Stack';
 import {dryWindow, weatherLabel} from '@/lib/format';
 import type {Weather} from '@/lib/types';
-
-function Figure({
-  label,
-  value,
-  note,
-}: {
-  label: string;
-  value: string;
-  note: string;
-}) {
-  return (
-    <VStack gap={0.5}>
-      <Text type="supporting" color="secondary">
-        {label}
-      </Text>
-      <Heading level={2} accessibilityLevel={3} className="figures">
-        {value}
-      </Heading>
-      <Text type="supporting" color="secondary">
-        {note}
-      </Text>
-    </VStack>
-  );
-}
+import {Figure} from './Figure';
 
 /** The next twelve hours, read for someone who has to work outside. */
 export function WeatherStrip({weather}: {weather: Weather}) {

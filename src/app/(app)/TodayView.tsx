@@ -4,12 +4,15 @@ import {useState} from 'react';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Link} from '@astryxdesign/core/Link';
 import {VStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
 import {AgendaList} from '@/components/AgendaList';
 import {PerformanceChart} from '@/components/charts';
 import {ConnectState} from '@/components/ConnectState';
+import {IntakeBars} from '@/components/IntakeBars';
 import {MailList} from '@/components/MailList';
 import {NewsList} from '@/components/NewsList';
 import {Block, PageFrame} from '@/components/PageFrame';
+import {TaskChecklist} from '@/components/TaskChecklist';
 import {TickerSwitch} from '@/components/TickerSwitch';
 import {WatchlistRows} from '@/components/WatchlistRows';
 import {WeatherStrip} from '@/components/WeatherStrip';
@@ -19,14 +22,19 @@ import {
   eventsOn,
   formatDayLong,
   formatDayShort,
+  formatTime,
   usMarketStatus,
 } from '@/lib/format';
+import {dayTargets, isProfileComplete, sumMeals} from '@/lib/nutrition';
+import {SPORT_LABEL, trainingSessions, weekScheme} from '@/lib/training';
 import type {
   AgendaData,
   Extras,
+  HealthData,
   MailData,
   MarketData,
   NewsData,
+  TasksData,
 } from '@/lib/types';
 
 export function TodayView({
@@ -36,6 +44,8 @@ export function TodayView({
   market,
   news,
   extras,
+  health,
+  tasks,
 }: {
   now: string;
   agenda: AgendaData;
@@ -43,6 +53,8 @@ export function TodayView({
   market: MarketData;
   news: NewsData;
   extras: Extras;
+  health: HealthData;
+  tasks: TasksData;
 }) {
   const [lead, setLead] = useState(market.quotes[0]?.symbol ?? '');
   const today = dayKey(now);
@@ -50,6 +62,14 @@ export function TodayView({
   const hasAgenda = agenda.state === 'connected' || agenda.state === 'local';
   const hasMail = mail.state === 'connected' || mail.state === 'local';
   const unread = mail.messages.filter(message => message.isUnread);
+
+  const todaySessions =
+    weekScheme(trainingSessions(agenda.events), today).days.find(
+      day => day.key === today,
+    )?.sessions ?? [];
+  const targets = isProfileComplete(health.profile)
+    ? dayTargets(health.profile, todaySessions, Number(today.slice(0, 4)))
+    : null;
 
   // Every block says how fresh it is: which closes, and whether they came
   // from the source just now or from the copy saved with the app.
@@ -99,6 +119,50 @@ export function TodayView({
               />
             )}
           </Block>
+
+          {tasks.state === 'google' || tasks.state === 'local' ? (
+            <Block
+              title="Tasks"
+              note={tasks.state === 'google' ? 'Google Tasks' : undefined}
+              action={<Link href="/tasks">All tasks</Link>}>
+              <TaskChecklist data={tasks} today={today} isBrief />
+            </Block>
+          ) : null}
+
+          {hasAgenda && (todaySessions.length > 0 || health.state === 'ready') ? (
+            <Block
+              title="Training and food"
+              action={<Link href="/training">This week</Link>}>
+              <VStack gap={4}>
+                {todaySessions.length === 0 ? (
+                  <Text color="secondary">No training today</Text>
+                ) : (
+                  todaySessions.map(session => (
+                    <VStack key={session.id} gap={1}>
+                      <Text>
+                        {session.title}, {formatTime(session.start)} to{' '}
+                        {formatTime(session.end)}
+                        <Text color="secondary"> · {SPORT_LABEL[session.sport]}</Text>
+                      </Text>
+                      <Text type="supporting" color="secondary">
+                        {session.fuel}
+                      </Text>
+                    </VStack>
+                  ))
+                )}
+                {targets ? (
+                  <IntakeBars
+                    intake={sumMeals(health.meals[today] ?? [])}
+                    targets={targets}
+                  />
+                ) : health.state === 'ready' ? (
+                  <Text type="supporting" color="secondary">
+                    Add your numbers on the Training page for a daily energy and protein target
+                  </Text>
+                ) : null}
+              </VStack>
+            </Block>
+          ) : null}
 
           <Block
             title="Inbox"

@@ -11,13 +11,15 @@ import type {
   PersonalState,
 } from './types';
 
-// Google is read with one long-lived refresh token for one person, kept in
-// the environment. `npm run google:auth` produces it. Nothing here writes
-// to the calendar or the mailbox: both scopes are read-only.
+// Google is reached with one long-lived refresh token for one person, kept
+// in the environment. `npm run google:auth` produces it. Calendar and mail
+// are read-only scopes; tasks is the one scope that may write, so a task
+// ticked off here is ticked off in Google too (see tasks.ts).
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
-const CALENDAR_URL =
-  'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+const CALENDAR_API = 'https://www.googleapis.com/calendar/v3';
+/** Days of history kept, so a week view can show its earlier days. */
+const AGENDA_PAST_DAYS = 7;
 const GMAIL_URL = 'https://gmail.googleapis.com/gmail/v1/users/me';
 const INBOX_QUERY = 'in:inbox newer_than:7d';
 const INBOX_SIZE = 15;
@@ -32,10 +34,20 @@ export function isGoogleConfigured(): boolean {
   );
 }
 
-async function accessToken(): Promise<string> {
+let pendingToken: Promise<string> | null = null;
+
+/** A page asks several things at once; they share one token request. */
+function accessToken(): Promise<string> {
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) {
-    return cachedToken.value;
+    return Promise.resolve(cachedToken.value);
   }
+  pendingToken ??= requestToken().finally(() => {
+    pendingToken = null;
+  });
+  return pendingToken;
+}
+
+async function requestToken(): Promise<string> {
   const res = await fetch(TOKEN_URL, {
     method: 'POST',
     cache: 'no-store',
@@ -67,15 +79,46 @@ async function accessToken(): Promise<string> {
   return cachedToken.value;
 }
 
-async function googleGet<T>(url: string): Promise<T> {
+/** A refusal from a Google API, with the reason Google gave when it gave one. */
+export class GoogleError extends Error {
+  constructor(
+    readonly status: number,
+    /** For example ACCESS_TOKEN_SCOPE_INSUFFICIENT or SERVICE_DISABLED. */
+    readonly reason: string | undefined,
+    pathname: string,
+  ) {
+    super(`Google answered ${status} for ${pathname}`);
+  }
+}
+
+/** One authorised request. Sends `body` as JSON; returns null for an empty answer. */
+export async function googleRequest<T>(
+  url: string,
+  init: {method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown} = {},
+): Promise<T> {
   const res = await fetch(url, {
+    method: init.method ?? 'GET',
     cache: 'no-store',
     signal: AbortSignal.timeout(8_000),
-    headers: {authorization: `Bearer ${await accessToken()}`},
+    headers: {
+      authorization: `Bearer ${await accessToken()}`,
+      ...(init.body === undefined ? {} : {'content-type': 'application/json'}),
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
-  if (!res.ok) throw new Error(`Google answered ${res.status} for ${new URL(url).pathname}`);
-  return (await res.json()) as T;
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => null)) as {
+      error?: {details?: {reason?: string}[]; errors?: {reason?: string}[]};
+    } | null;
+    const reason =
+      problem?.error?.details?.find(detail => detail.reason)?.reason ??
+      problem?.error?.errors?.[0]?.reason;
+    throw new GoogleError(res.status, reason, new URL(url).pathname);
+  }
+  return (res.status === 204 ? null : await res.json()) as T;
 }
+
+const googleGet = <T>(url: string) => googleRequest<T>(url);
 
 /** Why personal data is unavailable, or null when Google should be asked. */
 function gate(): PersonalState | null {
@@ -109,9 +152,19 @@ interface GoogleEvent {
   htmlLink?: string;
   start?: {date?: string; dateTime?: string};
   end?: {date?: string; dateTime?: string};
+  /** Only in the local export: which calendar the event came from. */
+  calendarName?: string;
 }
 
-function toAgendaEvent(event: GoogleEvent): AgendaEvent | null {
+interface GoogleCalendar {
+  id: string;
+  summary?: string;
+  summaryOverride?: string;
+  primary?: boolean;
+  selected?: boolean;
+}
+
+function toAgendaEvent(event: GoogleEvent, calendar?: string): AgendaEvent | null {
   const start = event.start?.dateTime ?? event.start?.date;
   const end = event.end?.dateTime ?? event.end?.date;
   if (!start || !end || event.status === 'cancelled') return null;
@@ -123,6 +176,7 @@ function toAgendaEvent(event: GoogleEvent): AgendaEvent | null {
     isAllDay: Boolean(event.start?.date),
     location: event.location,
     url: event.htmlLink,
+    calendar: calendar ?? event.calendarName,
   };
 }
 
@@ -134,32 +188,45 @@ export async function getAgenda(): Promise<AgendaData> {
       return {
         state: 'local',
         events: local.events
-          .map(toAgendaEvent)
+          .map(event => toAgendaEvent(event))
           .filter((event): event is AgendaEvent => event !== null),
       };
     }
     return {state: blocked, events: []};
   }
   try {
-    // Reach back a day so today's earlier events are included whatever
-    // timezone the server runs in; the views group by Brussels days.
-    const from = new Date(Date.now() - 86_400_000);
-    const to = new Date(Date.now() + (AGENDA_DAYS + 1) * 86_400_000);
+    // Every calendar ticked in Google Calendar, not just the main one:
+    // sport, work and projects each live in their own.
+    const list = await googleGet<{items?: GoogleCalendar[]}>(
+      `${CALENDAR_API}/users/me/calendarList?minAccessRole=reader&maxResults=50`,
+    );
+    const calendars = (list.items ?? []).filter(
+      calendar => calendar.selected !== false || calendar.primary,
+    );
     const params = new URLSearchParams({
-      timeMin: from.toISOString(),
-      timeMax: to.toISOString(),
+      timeMin: new Date(Date.now() - AGENDA_PAST_DAYS * 86_400_000).toISOString(),
+      timeMax: new Date(Date.now() + (AGENDA_DAYS + 1) * 86_400_000).toISOString(),
       singleEvents: 'true',
       orderBy: 'startTime',
-      maxResults: '100',
+      maxResults: '250',
     });
-    const body = await googleGet<{items?: GoogleEvent[]}>(
-      `${CALENDAR_URL}?${params}`,
+    const perCalendar = await Promise.all(
+      calendars.map(async calendar => {
+        const name = calendar.primary
+          ? undefined
+          : (calendar.summaryOverride ?? calendar.summary)?.trim();
+        const body = await googleGet<{items?: GoogleEvent[]}>(
+          `${CALENDAR_API}/calendars/${encodeURIComponent(calendar.id)}/events?${params}`,
+        );
+        return (body.items ?? []).map(event => toAgendaEvent(event, name));
+      }),
     );
     return {
       state: 'connected',
-      events: (body.items ?? [])
-        .map(toAgendaEvent)
-        .filter((event): event is AgendaEvent => event !== null),
+      events: perCalendar
+        .flat()
+        .filter((event): event is AgendaEvent => event !== null)
+        .sort((a, b) => a.start.localeCompare(b.start)),
     };
   } catch (error) {
     return {state: 'error', events: [], detail: (error as Error).message};

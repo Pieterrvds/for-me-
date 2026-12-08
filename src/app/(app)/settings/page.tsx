@@ -6,11 +6,15 @@ import {
   loadMail,
   loadMarket,
   loadNews,
+  loadTasks,
 } from '@/lib/data';
 import {formatDayShort} from '@/lib/format';
 import {isGoogleConfigured} from '@/lib/google';
 import {isMarketConfigured} from '@/lib/market';
-import type {PersonalState} from '@/lib/types';
+import {getDevices, getPrefs, pushBlocker, pushPublicKey} from '@/lib/push';
+import {storeKind} from '@/lib/store';
+import {isVisionConfigured} from '@/lib/vision';
+import type {PersonalState, TasksData} from '@/lib/types';
 import {SettingsView, type SourceRow} from './SettingsView';
 
 export const metadata: Metadata = {title: 'Settings'};
@@ -38,14 +42,51 @@ function personalNext(state: PersonalState, detail?: string): string {
   }
 }
 
+function tasksRow(tasks: TasksData): SourceRow {
+  const base = {id: 'tasks', source: 'Google Tasks'};
+  switch (tasks.state) {
+    case 'google':
+      return {
+        ...base,
+        status: 'Live',
+        tone: 'success',
+        next: 'Two-way: a task added or ticked here changes in Google, and the other way round',
+      };
+    case 'local':
+      return {
+        ...base,
+        status: 'In Daybook',
+        tone: tasks.notice ? 'warning' : 'neutral',
+        next:
+          tasks.notice === 'scope'
+            ? 'The refresh token predates tasks. Run npm run google:auth again and replace it'
+            : tasks.notice === 'disabled'
+              ? 'Switch on the Google Tasks API in your Google Cloud project'
+              : 'Kept in the data store until Google is connected, then moved to Google Tasks',
+      };
+    case 'locked':
+      return {...base, status: 'Held back', tone: 'warning', next: 'Set APP_PASSWORD so this deployment may show private data'};
+    case 'nostore':
+      return {...base, status: 'Not connected', tone: 'neutral', next: 'Connect Google, or a data store to keep tasks in Daybook'};
+    case 'error':
+      return {...base, status: 'Failing', tone: 'error', next: tasks.detail ?? 'The last request failed'};
+  }
+}
+
 export default async function SettingsPage() {
-  const [agenda, mail, market, news, extras] = await Promise.all([
+  const [agenda, mail, market, news, extras, tasks, devices, prefs] = await Promise.all([
     loadAgenda(),
     loadMail(),
     loadMarket(),
     loadNews(),
     loadExtras(),
+    loadTasks(),
+    getDevices(),
+    getPrefs(),
   ]);
+  const store = storeKind();
+  const blocker = pushBlocker();
+  const hasScheduler = Boolean(process.env.CRON_SECRET);
   const extraRow = (
     id: string,
     source: string,
@@ -107,6 +148,51 @@ export default async function SettingsPage() {
       ...PERSONAL[mail.state],
       next: personalNext(mail.state, mail.detail),
     },
+    tasksRow(tasks),
+    {
+      id: 'store',
+      source: 'Data store',
+      status: store === 'redis' ? 'Connected' : store === 'file' ? 'Local file' : 'Not set',
+      tone: store === 'redis' ? 'success' : store === 'file' ? 'neutral' : 'warning',
+      next:
+        store === 'redis'
+          ? 'Upstash Redis keeps your profile, meals and notification devices'
+          : store === 'file'
+            ? 'data/private/store.json on this machine. A deployment needs Upstash Redis'
+            : 'Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN to keep profile and meals',
+    },
+    {
+      id: 'vision',
+      source: 'Meal photos',
+      status: isVisionConfigured() ? 'Ready' : 'Not connected',
+      tone: isVisionConfigured() ? 'success' : 'neutral',
+      next: isVisionConfigured()
+        ? 'Claude reads the photo once and returns an estimate; only the numbers you confirm are kept'
+        : 'Set ANTHROPIC_API_KEY. Meals can be entered by hand without it',
+    },
+    {
+      id: 'push',
+      source: 'Notifications',
+      status: blocker
+        ? 'Not set up'
+        : devices.length === 0
+          ? 'No device yet'
+          : hasScheduler
+            ? 'On'
+            : 'Test only',
+      tone: blocker || devices.length === 0 ? 'neutral' : hasScheduler ? 'success' : 'warning',
+      next: blocker
+        ? blocker === 'nokeys'
+          ? 'Run npm run push:keys and set the lines it prints'
+          : blocker === 'nostore'
+            ? 'Needs the data store above'
+            : 'Set APP_PASSWORD first'
+        : devices.length === 0
+          ? 'Turn them on for this device in the block below'
+          : hasScheduler
+            ? `${devices.length} device${devices.length === 1 ? '' : 's'}. A scheduler has to call /api/cron/notify`
+            : 'Set CRON_SECRET and schedule /api/cron/notify, or only the test is sent',
+    },
     extraRow('weather', 'Weather', Boolean(extras.weather), `Open-Meteo forecast for ${extras.weather?.place ?? 'your place'}`),
     extraRow('launches', 'Launch schedule', extras.launches.length > 0, 'Launch Library 2, refreshed hourly'),
     extraRow('fx', 'Euro to dollar', Boolean(extras.fx), 'ECB reference rate through Frankfurter'),
@@ -121,5 +207,17 @@ export default async function SettingsPage() {
     },
   ];
 
-  return <SettingsView rows={rows} isProtected={isProtected()} />;
+  return (
+    <SettingsView
+      rows={rows}
+      isProtected={isProtected()}
+      notifications={{
+        blocker,
+        publicKey: pushPublicKey(),
+        prefs,
+        devices: devices.map(({endpoint, label, addedAt}) => ({endpoint, label, addedAt})),
+        hasScheduler,
+      }}
+    />
+  );
 }

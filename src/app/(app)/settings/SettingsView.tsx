@@ -10,6 +10,8 @@ import {Table, pixel, proportional} from '@astryxdesign/core/Table';
 import type {TableColumn} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 import {signOut} from '@/app/login/actions';
+import {NotificationSettings} from '@/components/NotificationSettings';
+import type {NotificationProps} from '@/components/NotificationSettings';
 import {Block, PageFrame} from '@/components/PageFrame';
 
 export interface SourceRow extends Record<string, unknown> {
@@ -53,14 +55,29 @@ const STEPS = [
       'Get a free key at alphavantage.co and set ALPHAVANTAGE_API_KEY. The free key allows 25 requests a day; this app uses about 13.',
   },
   {
-    label: 'Calendar and mail',
+    label: 'Calendar, mail and tasks',
     description:
-      'Create a Google OAuth client for a desktop app, set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, run npm run google:auth, and store the token it prints as GOOGLE_REFRESH_TOKEN',
+      'Create a Google OAuth client for a desktop app, switch on the Calendar, Gmail and Tasks APIs, set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, run npm run google:auth, and store the token it prints as GOOGLE_REFRESH_TOKEN. Calendar and mail are read-only; tasks can be written, so ticking one here ticks it in Google.',
   },
   {
     label: 'Password',
     description:
-      'Set APP_PASSWORD to a long passphrase. A production deployment shows no calendar or mail without it.',
+      'Set APP_PASSWORD to a long passphrase. A production deployment shows no calendar, mail, tasks or food diary without it.',
+  },
+  {
+    label: 'Somewhere to keep your numbers',
+    description:
+      'Create a free Upstash Redis database and set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN. It holds your profile, meals, and the devices that get notifications. On your own machine a file in data/private does the same.',
+  },
+  {
+    label: 'Meal photos',
+    description:
+      'Set ANTHROPIC_API_KEY and a photo of your plate becomes an estimate of energy, protein, carbohydrate and fat for you to check. The photo is read once and not kept.',
+  },
+  {
+    label: 'Notifications',
+    description:
+      'Run npm run push:keys and set the lines it prints, then let a scheduler call /api/cron/notify every quarter of an hour with CRON_SECRET. Turn them on per device in the block above.',
   },
   {
     label: 'Your place and your tickers',
@@ -72,9 +89,11 @@ const STEPS = [
 export function SettingsView({
   rows,
   isProtected,
+  notifications,
 }: {
   rows: SourceRow[];
   isProtected: boolean;
+  notifications: NotificationProps;
 }) {
   const router = useRouter();
   return (
@@ -103,6 +122,11 @@ export function SettingsView({
             density="compact"
             dividers="rows"
           />
+        </Block>
+        <Block
+          title="Notifications"
+          note="Daybook speaks up on the devices you switch on here, with the app closed">
+          <NotificationSettings {...notifications} />
         </Block>
         <Block title="Set-up" note="Each step is an environment variable; the README has the detail">
           <List hasDividers edge="flush" listStyle="decimal">

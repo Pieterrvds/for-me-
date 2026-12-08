@@ -63,6 +63,7 @@ export function formatDayShort(key: string): string {
 export function relativeDayLabel(key: string, todayKey: string): string {
   if (key === todayKey) return 'Today';
   if (key === addDays(todayKey, 1)) return 'Tomorrow';
+  if (key === addDays(todayKey, -1)) return 'Yesterday';
   return formatDayLong(key);
 }
 

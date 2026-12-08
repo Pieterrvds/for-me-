@@ -19,6 +19,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the sign-in screen itself and static assets.
-  matcher: ['/((?!login|_next/static|_next/image|favicon.ico).*)'],
+  // Everything except the sign-in screen, static assets, what a phone needs
+  // before anyone has signed in (manifest, icons, the service worker), and
+  // the scheduler's route, which answers to CRON_SECRET instead of a cookie.
+  matcher: [
+    '/((?!login|api/cron|sw\\.js|manifest\\.webmanifest|icon-|badge-|apple-icon|_next/static|_next/image|favicon.ico).*)',
+  ],
 };

@@ -5,7 +5,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {default: APP_NAME, template: `%s · ${APP_NAME}`},
-  description: 'Agenda, inbox, watchlist and tech news for the day',
+  description: 'Agenda, tasks, training, food, watchlist and tech news for the day',
+  appleWebApp: {capable: true, title: APP_NAME, statusBarStyle: 'default'},
   // A personal page has no business in a search index.
   robots: {index: false, follow: false},
 };

@@ -13,17 +13,23 @@ import {
   SideNavSection,
 } from '@astryxdesign/core/SideNav';
 import {
+  BoltIcon,
   BookOpenIcon,
+  CakeIcon,
   CalendarDaysIcon,
   ChartBarIcon,
+  CheckCircleIcon,
   Cog6ToothIcon,
   EnvelopeIcon,
   NewspaperIcon,
   SunIcon,
 } from '@heroicons/react/24/outline';
 import {
+  BoltIcon as BoltSolid,
+  CakeIcon as CakeSolid,
   CalendarDaysIcon as CalendarDaysSolid,
   ChartBarIcon as ChartBarSolid,
+  CheckCircleIcon as CheckCircleSolid,
   Cog6ToothIcon as CogSolid,
   EnvelopeIcon as EnvelopeSolid,
   NewspaperIcon as NewspaperSolid,
@@ -39,7 +45,15 @@ const DESTINATIONS = [
     icon: CalendarDaysIcon,
     selectedIcon: CalendarDaysSolid,
   },
+  {
+    href: '/tasks',
+    label: 'Tasks',
+    icon: CheckCircleIcon,
+    selectedIcon: CheckCircleSolid,
+  },
   {href: '/mail', label: 'Mail', icon: EnvelopeIcon, selectedIcon: EnvelopeSolid},
+  {href: '/training', label: 'Training', icon: BoltIcon, selectedIcon: BoltSolid},
+  {href: '/food', label: 'Food', icon: CakeIcon, selectedIcon: CakeSolid},
   {
     href: '/markets',
     label: 'Markets',
