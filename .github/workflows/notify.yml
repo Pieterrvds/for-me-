@@ -1,0 +1,40 @@
+name: Daybook notifications
+
+# Every quarter of an hour, ask the deployed Daybook what is worth saying.
+# Daybook decides; this only rings the bell. It needs two repository secrets
+# (Settings, Secrets and variables, Actions):
+#
+#   DAYBOOK_URL   the address of your deployment, without a trailing slash
+#   CRON_SECRET   the same value as the deployment's CRON_SECRET
+#
+# GitHub runs schedules when it has room, often several minutes late, and
+# pauses them after 60 days without a commit. The rules allow for lateness;
+# for punctual reminders point any cron service at the same address instead.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask Daybook what is due
+        env:
+          DAYBOOK_URL: ${{ secrets.DAYBOOK_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$DAYBOOK_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Set the DAYBOOK_URL and CRON_SECRET repository secrets to switch this on."
+            exit 0
+          fi
+          # This repository is public and so are these logs: print the status
+          # code and nothing from the answer.
+          curl --silent --show-error --max-time 90 --output /dev/null \
+            --write-out "Daybook answered %{http_code}\n" \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "$DAYBOOK_URL/api/cron/notify"
