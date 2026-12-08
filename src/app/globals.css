@@ -1,0 +1,29 @@
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+
+/* The theme's own stylesheet and fonts are imported by src/astryx-themes.ts. */
+
+html,
+body {
+  height: 100%;
+  overflow-x: clip;
+}
+
+/* Figures are prices and times: keep their columns steady. */
+.figures {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The Hairline figure sits on whatever surface holds it. */
+.hairline-slot {
+  --hairline-plate: var(--color-background-surface);
+  --hairline-hi: var(--color-text-primary);
+  --hairline-edge: var(--color-text-secondary);
+  --hairline-mid: var(--color-border-emphasized);
+  --hairline-lo: var(--color-border);
+  /* The empty-state slot shrinks to fit, so the figure needs a size of its
+     own: a percentage of that parent resolves to nothing. */
+  inline-size: 15rem;
+  max-inline-size: 100%;
+  aspect-ratio: 5 / 4;
+}

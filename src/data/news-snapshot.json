@@ -1,0 +1,13 @@
+{
+  "asOf": "2026-12-08T23:00:00Z",
+  "items": [
+    {"title": "Musk Makes Merger Jokes As Space Force Taps SpaceX, Rocket Lab For Mission. ARK Buys SPCX Stock.", "url": "https://www.investors.com/news/elon-musk-comments-spacex-telsa-merger-snuffed-ussf-mission/", "source": "Investor's Business Daily", "publishedAt": "2026-12-08T21:00:00Z", "topic": "watchlist", "symbols": ["SPCX"]},
+    {"title": "AI Chip Stocks: Nvidia, AMD and Broadcom Attempt Recovery After Selloff", "url": "https://cryptorank.io/news/feed/f50df-ai-chip-stocks-nvidia-amd-and-broadcom-attempt-recovery-after-selloff", "source": "CryptoRank", "publishedAt": "2026-12-08T21:00:00Z", "topic": "watchlist", "symbols": ["NVDA", "SMH", "SOXX"]},
+    {"title": "Two AI Semiconductor Giants, One Explosive Growth Story: Is SK Hynix or TSMC the Smarter Buy for 2027?", "url": "https://www.nasdaq.com/articles/two-ai-semiconductor-giants-one-explosive-growth-story-sk-hynix-or-tsmc-smarter-buy-2027", "source": "Nasdaq", "publishedAt": "2026-12-08T17:00:00Z", "topic": "watchlist", "symbols": ["SMH", "SOXX"]},
+    {"title": "Ceres Emerges From Stealth With $65 Million to Develop Photonic AI Chips", "url": "https://www.citybiz.co/article/943469/ceres-emerges-from-stealth-with-65-million-to-develop-photonic-ai-chips/", "source": "citybiz", "publishedAt": "2026-12-08T15:00:00Z", "topic": "tech", "symbols": []},
+    {"title": "Japan's METI to open AI chip design hub at AIST, set to begin operations in April 2027", "url": "https://finance.biggo.com/news/e9ab3629-c901-4b4f-8f7f-f655743ccf3f", "source": "BigGo Finance", "publishedAt": "2026-12-08T07:00:00Z", "topic": "tech", "symbols": []},
+    {"title": "Chinese chip smugglers reportedly shift to Europe to buy Nvidia AI chips", "url": "https://mlq.ai/news/chinese-smugglers-pivot-to-uk-france-germany-and-denmark-for-nvidia-ai-chips-ft-reports/", "source": "MLQ.ai", "publishedAt": "2026-12-08T07:00:00Z", "topic": "watchlist", "symbols": ["NVDA"]},
+    {"title": "Nikon Eyes 2027 Launch of Maskless Lithography Tools for Advanced Packaging, Taps Deca to Boost AI Chip Yields", "url": "https://www.trendforce.com/news/2026/12/08/news-nikon-eyes-2027-launch-of-maskless-lithography-tools-for-advanced-packaging-taps-deca-to-boost-ai-chip-yields/", "source": "TrendForce", "publishedAt": "2026-12-08T02:00:00Z", "topic": "tech", "symbols": []},
+    {"title": "Advanced Packaging, AI Chip Development Driving Merck's Materials Innovation", "url": "https://www.eetasia.com/advanced-packaging-ai-chip-development-driving-mercks-materials-innovation/", "source": "EE Times Asia", "publishedAt": "2026-12-08T00:00:00Z", "topic": "tech", "symbols": []}
+  ]
+}
