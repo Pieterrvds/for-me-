@@ -3,7 +3,6 @@ import {isProtected} from '@/lib/auth';
 import {
   loadAgenda,
   loadExtras,
-  loadMail,
   loadMarket,
   loadNews,
   loadTasks,
@@ -74,9 +73,8 @@ function tasksRow(tasks: TasksData): SourceRow {
 }
 
 export default async function SettingsPage() {
-  const [agenda, mail, market, news, extras, tasks, devices, prefs] = await Promise.all([
+  const [agenda, market, news, extras, tasks, devices, prefs] = await Promise.all([
     loadAgenda(),
-    loadMail(),
     loadMarket(),
     loadNews(),
     loadExtras(),
@@ -141,12 +139,6 @@ export default async function SettingsPage() {
       source: 'Google Calendar',
       ...PERSONAL[agenda.state],
       next: personalNext(agenda.state, agenda.detail),
-    },
-    {
-      id: 'mail',
-      source: 'Gmail',
-      ...PERSONAL[mail.state],
-      next: personalNext(mail.state, mail.detail),
     },
     tasksRow(tasks),
     {

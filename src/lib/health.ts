@@ -5,7 +5,7 @@ import {storeGet, storeKind, storeSet, storeUpdate} from './store';
 import type {HealthData, HealthState, Meal, Profile} from './types';
 
 // Profile and food diary. Body weight and what someone eats are health
-// data: they are served under the same rule as calendar and mail, and
+// data: they are served under the same rule as the calendar, and
 // live only in the private store, never in the repository.
 
 export function healthState(): HealthState {

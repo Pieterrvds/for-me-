@@ -61,16 +61,6 @@ export interface AgendaEvent {
   calendar?: string;
 }
 
-export interface MailMessage {
-  id: string;
-  from: string;
-  subject: string;
-  snippet: string;
-  receivedAt: string;
-  isUnread: boolean;
-  url: string;
-}
-
 export type PersonalState =
   /** Google is connected and answered. */
   | 'connected'
@@ -86,13 +76,6 @@ export type PersonalState =
 export interface AgendaData {
   state: PersonalState;
   events: AgendaEvent[];
-  detail?: string;
-}
-
-export interface MailData {
-  state: PersonalState;
-  messages: MailMessage[];
-  unreadCount: number;
   detail?: string;
 }
 

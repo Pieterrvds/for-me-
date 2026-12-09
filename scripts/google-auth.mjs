@@ -5,8 +5,8 @@
 //
 // or put the two values in .env.local first. Run it on your own computer:
 // it opens a Google consent page and listens on 127.0.0.1 for the answer.
-// Calendar and mail are read-only scopes, so Daybook can never change an
-// event or send, move or delete mail. Tasks is read and write: that is what
+// The calendar is a read-only scope, so Daybook can never change an event.
+// It asks for no access to mail. Tasks is read and write: that is what
 // lets a task ticked in Daybook be ticked in Google.
 
 import {createServer} from 'node:http';
@@ -16,7 +16,6 @@ import {spawn} from 'node:child_process';
 
 const SCOPES = [
   'https://www.googleapis.com/auth/calendar.readonly',
-  'https://www.googleapis.com/auth/gmail.readonly',
   'https://www.googleapis.com/auth/tasks',
 ];
 
@@ -95,7 +94,7 @@ const server = createServer(async (req, res) => {
   console.log('\nAdd this line to .env.local, and to the environment variables of your host:\n');
   console.log(`GOOGLE_REFRESH_TOKEN=${body.refresh_token}\n`);
   console.log(
-    'Keep it secret: it reads your calendar and your mail.\n' +
+    'Keep it secret: it reads your calendar and your tasks.\n' +
       'If the OAuth consent screen is still in "Testing", Google ends this token after 7 days.\n' +
       'Set the publishing status to "In production" to make it last.',
   );

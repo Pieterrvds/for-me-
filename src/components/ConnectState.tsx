@@ -6,7 +6,7 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import type {PersonalState} from '@/lib/types';
 
 const COPY: Record<
-  'calendar' | 'mail',
+  'calendar',
   Record<'disconnected' | 'locked' | 'error', {title: string; description: string}>
 > = {
   calendar: {
@@ -25,22 +25,6 @@ const COPY: Record<
       description: 'The last request failed. Reload to try again.',
     },
   },
-  mail: {
-    disconnected: {
-      title: 'Gmail is not connected',
-      description:
-        'Add a Google refresh token to the environment and the last week of your inbox appears here',
-    },
-    locked: {
-      title: 'Your inbox is held back',
-      description:
-        'This deployment has no password, so mail is not sent to it. Set APP_PASSWORD to show it.',
-    },
-    error: {
-      title: 'Gmail did not answer',
-      description: 'The last request failed. Reload to try again.',
-    },
-  },
 };
 
 /** What a page shows in place of personal data it cannot or may not load. */
@@ -50,7 +34,7 @@ export function ConnectState({
   detail,
   isCompact = false,
 }: {
-  source: 'calendar' | 'mail';
+  source: 'calendar';
   state: Extract<PersonalState, 'disconnected' | 'locked' | 'error'>;
   detail?: string;
   isCompact?: boolean;

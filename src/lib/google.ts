@@ -6,23 +6,18 @@ import {personalDataAllowed} from './auth';
 import type {
   AgendaData,
   AgendaEvent,
-  MailData,
-  MailMessage,
   PersonalState,
 } from './types';
 
 // Google is reached with one long-lived refresh token for one person, kept
-// in the environment. `npm run google:auth` produces it. Calendar and mail
-// are read-only scopes; tasks is the one scope that may write, so a task
-// ticked off here is ticked off in Google too (see tasks.ts).
+// in the environment. `npm run google:auth` produces it. The calendar is a
+// read-only scope; tasks is the one scope that may write, so a task ticked
+// off here is ticked off in Google too (see tasks.ts).
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const CALENDAR_API = 'https://www.googleapis.com/calendar/v3';
 /** Days of history kept, so a week view can show its earlier days. */
 const AGENDA_PAST_DAYS = 7;
-const GMAIL_URL = 'https://gmail.googleapis.com/gmail/v1/users/me';
-const INBOX_QUERY = 'in:inbox newer_than:7d';
-const INBOX_SIZE = 15;
 
 let cachedToken: {value: string; expiresAt: number} | null = null;
 
@@ -233,86 +228,3 @@ export async function getAgenda(): Promise<AgendaData> {
   }
 }
 
-interface GmailMessage {
-  id: string;
-  threadId: string;
-  snippet?: string;
-  labelIds?: string[];
-  internalDate?: string;
-  payload?: {headers?: {name: string; value: string}[]};
-}
-
-function header(message: GmailMessage, name: string): string {
-  return (
-    message.payload?.headers?.find(
-      entry => entry.name.toLowerCase() === name.toLowerCase(),
-    )?.value ?? ''
-  );
-}
-
-/** "Ada Lovelace <ada@example.com>" reads better as just the name. */
-function senderName(from: string): string {
-  const match = from.match(/^\s*"?([^"<]*?)"?\s*<[^>]+>\s*$/);
-  return (match?.[1] || from).trim();
-}
-
-function decodeSnippet(value: string): string {
-  return value
-    .replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-}
-
-function toMailMessage(message: GmailMessage): MailMessage {
-  return {
-    id: message.id,
-    from: senderName(header(message, 'From')) || 'Unknown sender',
-    subject: header(message, 'Subject') || 'No subject',
-    snippet: decodeSnippet(message.snippet ?? ''),
-    receivedAt: new Date(Number(message.internalDate ?? 0)).toISOString(),
-    isUnread: message.labelIds?.includes('UNREAD') ?? false,
-    url: `https://mail.google.com/mail/u/0/#inbox/${message.threadId}`,
-  };
-}
-
-function summarise(state: PersonalState, messages: MailMessage[]): MailData {
-  return {
-    state,
-    messages,
-    unreadCount: messages.filter(message => message.isUnread).length,
-  };
-}
-
-export async function getMail(): Promise<MailData> {
-  const blocked = gate();
-  if (blocked) {
-    const local = await readPrivate<{messages: MailMessage[]}>('mail.json');
-    if (blocked === 'disconnected' && local) {
-      return summarise('local', local.messages);
-    }
-    return summarise(blocked, []);
-  }
-  try {
-    const list = await googleGet<{messages?: {id: string}[]}>(
-      `${GMAIL_URL}/messages?${new URLSearchParams({
-        q: INBOX_QUERY,
-        maxResults: String(INBOX_SIZE),
-      })}`,
-    );
-    const detailParams =
-      'format=metadata&metadataHeaders=From&metadataHeaders=Subject';
-    const messages = await Promise.all(
-      (list.messages ?? []).map(({id}) =>
-        googleGet<GmailMessage>(`${GMAIL_URL}/messages/${id}?${detailParams}`),
-      ),
-    );
-    return summarise('connected', messages.map(toMailMessage));
-  } catch (error) {
-    return {
-      ...summarise('error', []),
-      detail: (error as Error).message,
-    };
-  }
-}

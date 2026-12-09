@@ -3,7 +3,7 @@ import type {NextRequest} from 'next/server';
 import {SESSION_COOKIE, safeEqual, sessionToken} from '@/lib/auth';
 
 // When APP_PASSWORD is set, every page sits behind the sign-in screen.
-// Without it the app stays open, and shows no calendar or mail in production.
+// Without it the app stays open, and shows nothing personal in production.
 export async function proxy(request: NextRequest) {
   const password = process.env.APP_PASSWORD;
   if (!password) return NextResponse.next();

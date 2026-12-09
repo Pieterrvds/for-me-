@@ -41,7 +41,7 @@ export function isProtected(): boolean {
 }
 
 /**
- * Calendar and mail are only ever served from a deployment that is behind
+ * Calendar, tasks and the food diary are only ever served from a deployment that is behind
  * the password. Local development is the one exception.
  */
 export function personalDataAllowed(): boolean {

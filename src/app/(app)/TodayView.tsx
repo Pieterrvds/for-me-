@@ -9,7 +9,6 @@ import {AgendaList} from '@/components/AgendaList';
 import {PerformanceChart} from '@/components/charts';
 import {ConnectState} from '@/components/ConnectState';
 import {IntakeBars} from '@/components/IntakeBars';
-import {MailList} from '@/components/MailList';
 import {NewsList} from '@/components/NewsList';
 import {Block, PageFrame} from '@/components/PageFrame';
 import {TaskChecklist} from '@/components/TaskChecklist';
@@ -31,7 +30,6 @@ import type {
   AgendaData,
   Extras,
   HealthData,
-  MailData,
   MarketData,
   NewsData,
   TasksData,
@@ -40,7 +38,6 @@ import type {
 export function TodayView({
   now,
   agenda,
-  mail,
   market,
   news,
   extras,
@@ -49,7 +46,6 @@ export function TodayView({
 }: {
   now: string;
   agenda: AgendaData;
-  mail: MailData;
   market: MarketData;
   news: NewsData;
   extras: Extras;
@@ -60,8 +56,6 @@ export function TodayView({
   const today = dayKey(now);
   const tomorrow = addDays(today, 1);
   const hasAgenda = agenda.state === 'connected' || agenda.state === 'local';
-  const hasMail = mail.state === 'connected' || mail.state === 'local';
-  const unread = mail.messages.filter(message => message.isUnread);
 
   const todaySessions =
     weekScheme(trainingSessions(agenda.events), today).days.find(
@@ -164,24 +158,6 @@ export function TodayView({
             </Block>
           ) : null}
 
-          <Block
-            title="Inbox"
-            note={hasMail ? `${mail.unreadCount} unread` : undefined}
-            action={<Link href="/mail">All mail</Link>}>
-            {hasMail ? (
-              <MailList
-                messages={(unread.length > 0 ? unread : mail.messages).slice(0, 5)}
-                hasSnippets={false}
-              />
-            ) : (
-              <ConnectState
-                source="mail"
-                state={mail.state as 'disconnected' | 'locked' | 'error'}
-                detail={mail.detail}
-                isCompact
-              />
-            )}
-          </Block>
         </VStack>
 
         <VStack gap={8}>

@@ -3,7 +3,6 @@
 import type {ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import {AppShell} from '@astryxdesign/core/AppShell';
-import {Badge} from '@astryxdesign/core/Badge';
 import {Icon} from '@astryxdesign/core/Icon';
 import {NavIcon} from '@astryxdesign/core/NavIcon';
 import {
@@ -20,7 +19,6 @@ import {
   ChartBarIcon,
   CheckCircleIcon,
   Cog6ToothIcon,
-  EnvelopeIcon,
   NewspaperIcon,
   SunIcon,
 } from '@heroicons/react/24/outline';
@@ -31,7 +29,6 @@ import {
   ChartBarIcon as ChartBarSolid,
   CheckCircleIcon as CheckCircleSolid,
   Cog6ToothIcon as CogSolid,
-  EnvelopeIcon as EnvelopeSolid,
   NewspaperIcon as NewspaperSolid,
   SunIcon as SunSolid,
 } from '@heroicons/react/24/solid';
@@ -51,7 +48,6 @@ const DESTINATIONS = [
     icon: CheckCircleIcon,
     selectedIcon: CheckCircleSolid,
   },
-  {href: '/mail', label: 'Mail', icon: EnvelopeIcon, selectedIcon: EnvelopeSolid},
   {href: '/training', label: 'Training', icon: BoltIcon, selectedIcon: BoltSolid},
   {href: '/food', label: 'Food', icon: CakeIcon, selectedIcon: CakeSolid},
   {
@@ -63,13 +59,7 @@ const DESTINATIONS = [
   {href: '/news', label: 'News', icon: NewspaperIcon, selectedIcon: NewspaperSolid},
 ];
 
-export function Shell({
-  unreadCount,
-  children,
-}: {
-  unreadCount: number;
-  children: ReactNode;
-}) {
+export function Shell({children}: {children: ReactNode}) {
   const pathname = usePathname();
   const isCurrent = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -107,11 +97,6 @@ export function Shell({
                 icon={destination.icon}
                 selectedIcon={destination.selectedIcon}
                 isSelected={isCurrent(destination.href)}
-                endContent={
-                  destination.href === '/mail' && unreadCount > 0 ? (
-                    <Badge label={String(unreadCount)} />
-                  ) : undefined
-                }
               />
             ))}
           </SideNavSection>

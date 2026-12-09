@@ -3,7 +3,6 @@ import {
   loadAgenda,
   loadExtras,
   loadHealth,
-  loadMail,
   loadMarket,
   loadNews,
   loadTasks,
@@ -15,9 +14,8 @@ export const metadata: Metadata = {title: 'Today'};
 
 export default async function TodayPage() {
   const now = new Date().toISOString();
-  const [agenda, mail, market, news, extras, health, tasks] = await Promise.all([
+  const [agenda, market, news, extras, health, tasks] = await Promise.all([
     loadAgenda(),
-    loadMail(),
     loadMarket(),
     loadNews(),
     loadExtras(),
@@ -28,7 +26,6 @@ export default async function TodayPage() {
     <TodayView
       now={now}
       agenda={agenda}
-      mail={mail}
       market={market}
       news={news}
       extras={extras}

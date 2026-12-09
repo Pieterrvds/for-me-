@@ -1,13 +1,12 @@
 # Daybook
 
-A personal start page for the day: agenda, tasks, inbox, a training week with what to eat around it, a food diary that reads photos, a watchlist with charts, and tech news. It can also speak up: notifications for events, meals, tasks, headlines and market moves. One person, one screen.
+A personal start page for the day: agenda, tasks, a training week with what to eat around it, a food diary that reads photos, a watchlist with charts, and tech news. It can also speak up: notifications for events, meals, tasks, headlines and market moves. One person, one screen.
 
 | Page | What it shows | Source |
 | --- | --- | --- |
-| Today | Weather for the next 12 hours, today's and tomorrow's agenda, tasks that are due, today's training and intake, unread mail, the watchlist chart, six headlines | all of the below |
+| Today | Weather for the next 12 hours, today's and tomorrow's agenda, tasks that are due, today's training and intake, the watchlist chart, six headlines | all of the below |
 | Agenda | Seven days of events from every calendar you have ticked, each day with its forecast | Google Calendar |
 | Tasks | A checklist: type and press Enter to add, tick to finish. Two-way with Google Tasks | Google Tasks |
-| Mail | The last week of the inbox, unread first | Gmail |
 | Training | The week's sessions with what each is for, what to watch given the days around it, when to eat, and the day's energy and protein target | Google Calendar, your numbers |
 | Food | Meals of the day against the target, the last seven days, and a photo or a few numbers to add a meal | your entries, Claude for photos |
 | Markets | Price chart per ticker, 5-day, 1-month and 3-month change, earnings dates, SpaceX launches, euro to dollar | Alpha Vantage, Launch Library 2, ECB via Frankfurter |
@@ -44,11 +43,11 @@ The free key allows 25 requests a day. Daybook asks for daily closes twice a day
 
 Prices are end-of-day closes. Intraday quotes and Alpha Vantage's own news feed need a paid key.
 
-### 2. Google Calendar, Gmail and Tasks
+### 2. Google Calendar and Tasks
 
-Calendar and mail are read-only: the app asks for `calendar.readonly` and `gmail.readonly` and cannot change an event or send, move or delete a message. Tasks is the one thing it may write (`tasks`), which is what makes the checklist two-way.
+The calendar is read-only: the app asks for `calendar.readonly` and cannot change an event. It asks for no access to mail. Tasks is the one thing it may write (`tasks`), which is what makes the checklist two-way.
 
-1. In the Google Cloud console, create a project and enable the **Google Calendar API**, the **Gmail API** and the **Google Tasks API**.
+1. In the Google Cloud console, create a project and enable the **Google Calendar API** and the **Google Tasks API**.
 2. Set up the OAuth consent screen (user type External) and add your own address as a test user.
 3. Create an OAuth client of type **Desktop app**. Put its ID and secret in `.env.local` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 4. On your own computer, run:
@@ -65,13 +64,13 @@ The agenda reads every calendar that is ticked in Google Calendar, not only the 
 
 **Tasks.** The checklist keeps no copy of its own: it reads and writes Google Tasks directly. A task added or ticked in Daybook is in Google Calendar and the Tasks app at once, and one changed there shows here on the next page load. Without Google, tasks live in Daybook's data store, and move to your first Google list the first time Google answers. A refresh token made before tasks existed lacks the permission: run `npm run google:auth` again and replace `GOOGLE_REFRESH_TOKEN`. Until then the Tasks page says so and keeps working locally.
 
-If your work mail runs on Microsoft 365 and not on Gmail, the Mail page needs a Microsoft Graph reader in `src/lib` next to `google.ts`. That is not built yet.
+There is no mail page. An inbox on Outlook or Microsoft 365 would need a Microsoft Graph reader in `src/lib` next to `google.ts`, and for a work account usually an administrator's consent.
 
 ### 3. Password
 
 Set `APP_PASSWORD` to a long passphrase. Every page then asks for it once and remembers the browser for 30 days.
 
-A deployed Daybook without `APP_PASSWORD` shows no calendar, mail, tasks or food diary, and sends no notifications, whatever else is set. This is deliberate: the address of a deployment is public.
+A deployed Daybook without `APP_PASSWORD` shows no calendar, tasks or food diary, and sends no notifications, whatever else is set. This is deliberate: the address of a deployment is public.
 
 ### 4. Your place
 
@@ -138,7 +137,7 @@ The app is a standard Next.js server. Any host that runs Next.js works; Vercel n
 This repository is public, so:
 
 - keys, tokens and the password live only in `.env.local` and in the host's settings, never in a commit (`.env*` is git-ignored);
-- `data/private/` is git-ignored. In development the app reads `data/private/calendar.json` and `data/private/mail.json` if they exist, so you can see the pages with your own data before Google is connected. Production never reads them;
+- `data/private/` is git-ignored. In development the app reads `data/private/calendar.json` if it exists, so you can see the pages with your own data before Google is connected. Production never reads it;
 - weight, meals and tasks are personal data too. They are only ever in the data store, and a deployment without `APP_PASSWORD` neither shows nor saves them.
 
 ## How it is built
@@ -152,7 +151,7 @@ This repository is public, so:
 - **Web Push** (`web-push`, VAPID) for notifications; `public/sw.js` shows them. It caches nothing.
 
 ```
-src/app/(app)/     pages: today, agenda, tasks, mail, training, food, markets, news, settings
+src/app/(app)/     pages: today, agenda, tasks, training, food, markets, news, settings
 src/app/api/cron/  the scheduler's route for notifications
 src/app/login/     password form
 src/components/    shell, lists, charts, checklist, meal entry

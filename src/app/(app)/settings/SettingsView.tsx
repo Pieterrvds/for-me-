@@ -55,14 +55,14 @@ const STEPS = [
       'Get a free key at alphavantage.co and set ALPHAVANTAGE_API_KEY. The free key allows 25 requests a day; this app uses about 13.',
   },
   {
-    label: 'Calendar, mail and tasks',
+    label: 'Calendar and tasks',
     description:
-      'Create a Google OAuth client for a desktop app, switch on the Calendar, Gmail and Tasks APIs, set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, run npm run google:auth, and store the token it prints as GOOGLE_REFRESH_TOKEN. Calendar and mail are read-only; tasks can be written, so ticking one here ticks it in Google.',
+      'Create a Google OAuth client for a desktop app, switch on the Calendar and Tasks APIs, set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, run npm run google:auth, and store the token it prints as GOOGLE_REFRESH_TOKEN. The calendar is read-only; tasks can be written, so ticking one here ticks it in Google.',
   },
   {
     label: 'Password',
     description:
-      'Set APP_PASSWORD to a long passphrase. A production deployment shows no calendar, mail, tasks or food diary without it.',
+      'Set APP_PASSWORD to a long passphrase. A production deployment shows no calendar, tasks or food diary without it.',
   },
   {
     label: 'Somewhere to keep your numbers',
