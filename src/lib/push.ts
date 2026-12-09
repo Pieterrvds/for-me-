@@ -9,7 +9,9 @@ import type {NotifyPrefs, PushDevice, PushMessage} from './types';
 // key and sent there appears as a notification, with the app closed.
 // `npm run push:keys` makes the key pair.
 
-const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+// Read on the server and handed to the page; the older public-prefixed name
+// still works.
+const PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY ?? process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
 /** Push services want a way to reach whoever runs the sender. */
 const SUBJECT = process.env.VAPID_SUBJECT ?? 'mailto:daybook@example.com';
