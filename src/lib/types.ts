@@ -59,6 +59,8 @@ export interface AgendaEvent {
   url?: string;
   /** Name of the Google calendar the event sits in, when known. */
   calendar?: string;
+  /** Set on the server when the event is recognised as training. */
+  sport?: Sport;
 }
 
 export type PersonalState =

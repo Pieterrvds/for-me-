@@ -21,14 +21,17 @@ const SPORTS: Sport[] = [
   'other',
 ];
 
+export type SportWords = [Sport, RegExp][];
+
 /**
- * Your own names for a session, from NEXT_PUBLIC_SPORT_WORDS: the pool or
- * the club an event is titled after, as "word:sport" pairs separated by
- * commas. They live in the environment so that where you train stays out
- * of the repository.
+ * Your own names for a session: the pool or the club an event is titled
+ * after, as "word:sport" pairs separated by commas. They come from the
+ * environment (see google.ts), so that where you train stays out of the
+ * repository, and they are applied on the server, so that they stay out of
+ * the code a browser downloads as well.
  */
-function ownWords(): [Sport, RegExp][] {
-  return (process.env.NEXT_PUBLIC_SPORT_WORDS ?? '')
+export function parseSportWords(raw: string): SportWords {
+  return raw
     .split(',')
     .map(pair => pair.split(':').map(part => part.trim().toLowerCase()))
     .filter(
@@ -41,9 +44,8 @@ function ownWords(): [Sport, RegExp][] {
     ]);
 }
 
-// Your own words first, then Dutch and English names, most specific first.
-const SPORT_WORDS: [Sport, RegExp][] = [
-  ...ownWords(),
+// Dutch and English names, most specific first.
+const SPORT_WORDS: SportWords = [
   ['crossfit', /crossfit|\bwod\b|hiit|bootcamp/i],
   ['gymnastics', /turn|gymnast|calisthenics/i],
   ['swimming', /zwem|swim|zwembad/i],
@@ -95,9 +97,15 @@ const STRENGTH: Sport[] = ['strength', 'gymnastics', 'climbing', 'crossfit'];
 /** Sports that lean on shoulders and grip. */
 const UPPER_PULL: Sport[] = ['gymnastics', 'climbing'];
 
-function sportOf(event: AgendaEvent): Sport | null {
+/**
+ * Which sport an event is, or null when it is not training. An event the
+ * server already labelled keeps its label; your own words go before the
+ * general ones.
+ */
+export function sportOf(event: AgendaEvent, own: SportWords = []): Sport | null {
+  if (event.sport) return event.sport;
   const text = `${event.title} ${event.location ?? ''}`;
-  const match = SPORT_WORDS.find(([, words]) => words.test(text));
+  const match = [...own, ...SPORT_WORDS].find(([, words]) => words.test(text));
   if (match) return match[0];
   return event.calendar && SPORT_CALENDAR.test(event.calendar) ? 'other' : null;
 }

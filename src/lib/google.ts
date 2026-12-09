@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {AGENDA_DAYS} from './config';
 import {personalDataAllowed} from './auth';
+import {parseSportWords, sportOf} from './training';
 import type {
   AgendaData,
   AgendaEvent,
@@ -151,6 +152,18 @@ interface GoogleEvent {
   calendarName?: string;
 }
 
+/**
+ * Your own names for training sessions, as word:sport pairs. NEXT_SPORT_WORDS
+ * is the name to use; the two others are read so an older setting keeps
+ * working. Read here, on the server, and never sent to the browser.
+ */
+const OWN_SPORT_WORDS = parseSportWords(
+  process.env.NEXT_SPORT_WORDS ??
+    process.env.SPORT_WORDS ??
+    process.env.NEXT_PUBLIC_SPORT_WORDS ??
+    '',
+);
+
 interface GoogleCalendar {
   id: string;
   summary?: string;
@@ -163,7 +176,7 @@ function toAgendaEvent(event: GoogleEvent, calendar?: string): AgendaEvent | nul
   const start = event.start?.dateTime ?? event.start?.date;
   const end = event.end?.dateTime ?? event.end?.date;
   if (!start || !end || event.status === 'cancelled') return null;
-  return {
+  const agendaEvent: AgendaEvent = {
     id: event.id,
     title: event.summary?.trim() || 'Untitled event',
     start,
@@ -173,6 +186,7 @@ function toAgendaEvent(event: GoogleEvent, calendar?: string): AgendaEvent | nul
     url: event.htmlLink,
     calendar: calendar ?? event.calendarName,
   };
+  return {...agendaEvent, sport: sportOf(agendaEvent, OWN_SPORT_WORDS) ?? undefined};
 }
 
 export async function getAgenda(): Promise<AgendaData> {

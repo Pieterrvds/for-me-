@@ -84,7 +84,7 @@ On your own machine nothing is needed: the app writes `data/private/store.json`,
 
 ### 6. Training and food
 
-The Training page finds your sessions in the calendar: everything in a calendar whose name contains sport, crossfit, fitness or training, plus events whose title names a sport (the word lists, Dutch and English, are in `src/lib/training.ts`). When a session is titled after a place, a pool or a club, tell Daybook what it is with `NEXT_PUBLIC_SPORT_WORDS`, for example `citypool:swimming,irongym:strength`; that keeps where you train out of the repository. It never moves or adds a session. It says what each one is for, flags a heavy day before gymnastics or climbing, and tells you when to eat around a late start.
+The Training page finds your sessions in the calendar: everything in a calendar whose name contains sport, crossfit, fitness or training, plus events whose title names a sport (the word lists, Dutch and English, are in `src/lib/training.ts`). When a session is titled after a place, a pool or a club, tell Daybook what it is with `NEXT_SPORT_WORDS`, for example `citypool:swimming,irongym:strength`; that keeps where you train out of the repository, and the words are applied on the server, so they are not in the code a browser downloads either. It never moves or adds a session. It says what each one is for, flags a heavy day before gymnastics or climbing, and tells you when to eat around a late start.
 
 Enter weight, height, year of birth, sex, a normal day and a goal on that page. The targets are estimates from published formulas, shown with their method:
 
